@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usuários</title>
+<style>
+:root{color-scheme:light dark;--fundo:#eef2f5;--papel:#fff;--texto:#17263a;--linha:#b9c6d3;--azul:#1f5fbf}
+@media(prefers-color-scheme:dark){:root{--fundo:#101a27;--papel:#182536;--texto:#e5edf5;--linha:#3a4c63;--azul:#3d7bd9}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 "Trebuchet MS",Verdana,sans-serif}
+main{max-width:640px;margin:0 auto;padding:32px 16px}
+form{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+input,button{font:inherit;padding:10px 12px;border-radius:4px;border:1px solid var(--linha)}
+input{flex:1 1 160px;min-width:0;background:var(--papel);color:var(--texto)}
+button{background:var(--azul);border-color:var(--azul);color:#fff;cursor:pointer}
+#aviso{min-height:1.5em}
+</style>
+</head>
+<body>
+<main>
+  <h1>Cadastro de usuário</h1>
+
+  <form id="cadastro">
+    <input name="nome" placeholder="Nome" aria-label="Nome" required>
+    <input name="email" type="email" placeholder="Email" aria-label="Email" required>
+    <button>Cadastrar</button>
+  </form>
+
+  <p id="aviso" role="status"></p>
+</main>
+
+<script>
+const aviso = document.getElementById("aviso");
+
+document.getElementById("cadastro").addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  const form = evento.target;
+  try {
+    const resposta = await fetch("/usuarios", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    if (resposta.ok) {
+      form.reset();
+      aviso.textContent = "Usuário cadastrado.";
+    } else if (resposta.status === 409) {
+      aviso.textContent = "Email já cadastrado.";
+    } else {
+      aviso.textContent = "Não foi possível cadastrar. Confira os dados.";
+    }
+  } catch {
+    aviso.textContent = "Sem conexão com o servidor.";
+  }
+});
+</script>
+</body>
+</html>
